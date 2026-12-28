@@ -114,10 +114,10 @@ scene.render.engine = "BLENDER_EEVEE"
 scene.eevee.use_gtao = True
 scene.eevee.use_bloom = True
 scene.eevee.bloom_intensity = 0.035
-scene.render.resolution_x = 360
-scene.render.resolution_y = 640
+scene.render.resolution_x = 320
+scene.render.resolution_y = 568
 scene.render.resolution_percentage = 100
-scene.eevee.taa_render_samples = 8
+scene.eevee.taa_render_samples = 4
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
@@ -183,8 +183,8 @@ moon_mats = [
     material("Moon two", (0.70, 0.76, 1.0), emission=0.18),
 ]
 for name, location, radius, moon_mat in [
-    ("MoonOne", (-2.3, 7.8, 7.1), 0.82, moon_mats[0]),
-    ("MoonTwo", (2.35, 8.0, 7.5), 0.56, moon_mats[1]),
+    ("MoonOne", (-2.4, 7.0, 5.4), 0.82, moon_mats[0]),
+    ("MoonTwo", (2.4, 7.2, 5.8), 0.56, moon_mats[1]),
 ]:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=radius, location=location)
     moon = bpy.context.object
@@ -215,7 +215,7 @@ gate_top = cube("GateTop", (0, 3.2, 6.2), (5.2, 0.7, 0.45), black)
 
 # Characters
 hero = character("Hero", (-1.6, 0.2, 0), blue, skin, dark)
-hero_lvl = text_object("HeroLabel", "KITOBXON\nDaraja: 1\nKuch: Tez o'rganish", (-1.6, -0.1, 4.6), 0.38, gold)
+hero_lvl = text_object("HeroLabel", "KITOBXON\nDaraja: 1\nKuch: Tez o'rganish", (-1.6, -0.1, 4.6), 0.27, gold)
 crowd = [
     character("Crowd1", (-5.2, 0.8, 0), red, skin, dark),
     character("Crowd2", (-3.8, 1.0, 0), white, skin, dark),
@@ -223,7 +223,7 @@ crowd = [
     character("Crowd4", (5.2, 0.8, 0), white, skin, dark),
 ]
 champion = character("Champion", (1.7, 0.2, 0), red, skin, dark)
-champ_label = text_object("ChampionLabel", "QAHRAMON\nDaraja: 99", (1.7, -0.1, 4.2), 0.42, white_text)
+champ_label = text_object("ChampionLabel", "QAHRAMON\nDaraja: 99", (1.7, -0.1, 4.2), 0.30, white_text)
 girl = character("Girl", (0.1, 1.3, 0), white, skin, red)
 guard = character("Guard", (4.5, 2.2, 0), dark, skin, dark)
 
@@ -236,15 +236,15 @@ gate_right.hide_render = False
 gate_top.hide_render = False
 
 # Scene text cards
-scene1 = text_object("Scene1Title", "BOSHQA DUNYO - 1-QISM", (0, -1.0, 5.8), 0.50, white_text)
-scene1_card = cube("Scene1Card", (0, -1.3, 5.75), (5.8, 0.08, 0.72), black)
+scene1 = text_object("Scene1Title", "BOSHQA DUNYO\n1-QISM", (0, -1.0, 5.0), 0.34, white_text)
+scene1_card = cube("Scene1Card", (0, -1.3, 5.0), (5.0, 0.08, 0.9), black)
 scene1_card.hide_render = False
 
-scene2 = text_object("Scene2Title", "KITOBXON?", (0, -1.0, 5.55), 0.56, gold)
+scene2 = text_object("Scene2Title", "KITOBXON?", (0, -1.0, 5.3), 0.48, gold)
 scene2.hide_render = True
-scene3 = text_object("Scene3Title", "XIYONAT", (0, -1.0, 5.55), 0.70, red)
+scene3 = text_object("Scene3Title", "XIYONAT", (0, -1.0, 5.3), 0.58, red)
 scene3.hide_render = True
-ending = text_object("Ending", "1-qism tugadi\nVa u endi kuch bilan o'rganadi...", (0, -1.0, 5.35), 0.48, white_text)
+ending = text_object("Ending", "1-qism tugadi\nVa u endi kuch bilan o'rganadi...", (0, -1.0, 5.1), 0.38, white_text)
 ending.hide_render = True
 
 # Keyframes helper
@@ -257,6 +257,11 @@ def set_hide(obj, frame, hidden):
 
 for obj in [scene2, scene3, ending]:
     set_hide(obj, 1, True)
+
+for gate in (gate_left, gate_right, gate_top):
+    set_hide(gate, 1, True)
+    set_hide(gate, 647, True)
+    set_hide(gate, 648, False)
 
 set_hide(scene2, 287, True)
 set_hide(scene2, 288, False)
