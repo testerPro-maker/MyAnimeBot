@@ -114,15 +114,16 @@ scene.render.engine = "BLENDER_EEVEE"
 scene.eevee.use_gtao = True
 scene.eevee.use_bloom = True
 scene.eevee.bloom_intensity = 0.08
-scene.render.resolution_x = 720
-scene.render.resolution_y = 1280
+scene.render.resolution_x = 360
+scene.render.resolution_y = 640
 scene.render.resolution_percentage = 100
+scene.eevee.taa_render_samples = 8
 scene.render.image_settings.file_format = "FFMPEG"
 scene.render.ffmpeg.format = "MPEG4"
 scene.render.ffmpeg.codec = "H264"
-scene.render.fps = 24
+scene.render.fps = 6
 scene.frame_start = 1
-scene.frame_end = 1440
+scene.frame_end = 360
 scene.render.filepath = os.path.join(OUT_DIR, "blender_part.mp4")
 
 # World and camera
@@ -311,6 +312,14 @@ set_hide(scene1, 287, False)
 set_hide(scene1_card, 287, False)
 set_hide(scene1, 288, True)
 set_hide(scene1_card, 288, True)
+
+# Keep the 60-second timing while rendering at a lower frame rate.
+for action in bpy.data.actions:
+    for fcurve in action.fcurves:
+        for keyframe in fcurve.keyframe_points:
+            keyframe.co.x *= 0.25
+            keyframe.handle_left.x *= 0.25
+            keyframe.handle_right.x *= 0.25
 
 # Render
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "isekai_scene.blend"))
