@@ -113,7 +113,7 @@ scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE"
 scene.eevee.use_gtao = True
 scene.eevee.use_bloom = True
-scene.eevee.bloom_intensity = 0.08
+scene.eevee.bloom_intensity = 0.035
 scene.render.resolution_x = 360
 scene.render.resolution_y = 640
 scene.render.resolution_percentage = 100
@@ -162,22 +162,51 @@ white = material("White clothes", (0.88, 0.88, 0.82))
 skin = material("Skin", (0.88, 0.64, 0.48))
 dark = material("Dark pants", (0.10, 0.12, 0.18))
 gold = material("Gold", (1.0, 0.72, 0.12), emission=0.2, metallic=0.5)
-purple = material("Portal", (0.42, 0.12, 1.0), emission=4.0)
-cyan = material("Portal core", (0.12, 0.75, 1.0), emission=3.0)
+purple = material("Portal", (0.42, 0.12, 1.0), emission=1.2)
+cyan = material("Portal core", (0.12, 0.75, 1.0), emission=1.5)
+portal_void = material("Portal void", (0.025, 0.012, 0.09), roughness=0.9)
 black = material("Gate", (0.08, 0.08, 0.12))
 white_text = material("White text", (1, 1, 1), emission=0.4)
 
 # Ground and distant cubes
 cube("ground", (0, 0, -0.5), (13, 13, 0.5), grass)
+city_blocks = []
 for i in range(-10, 11):
     if i % 2 == 0:
-        cube("city_block", (i * 1.15, 7 + (i % 3) * 0.3, 0.7), (0.7, 0.7, 1.0 + (i % 4) * 0.25), stone)
+        city_blocks.append(
+            cube("city_block", (i * 1.15, 7 + (i % 3) * 0.3, 0.7), (0.7, 0.7, 1.0 + (i % 4) * 0.25), stone)
+        )
+
+# Two moons establish the arrival in a new world.
+moon_mats = [
+    material("Moon one", (0.93, 0.78, 0.52), emission=0.18),
+    material("Moon two", (0.70, 0.76, 1.0), emission=0.18),
+]
+for name, location, radius, moon_mat in [
+    ("MoonOne", (-2.3, 7.8, 7.1), 0.82, moon_mats[0]),
+    ("MoonTwo", (2.35, 8.0, 7.5), 0.56, moon_mats[1]),
+]:
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=radius, location=location)
+    moon = bpy.context.object
+    moon.name = name
+    moon.data.materials.append(moon_mat)
 
 # Portal
 portal = torus("Portal", (0, 3.5, 4.1), 3.2, 0.22, purple)
 portal_inner = torus("PortalInner", (0, 3.46, 4.1), 2.75, 0.12, cyan)
 portal_core = cylinder("PortalCore", (0, 3.5, 4.1), 2.7, 0.03, purple, 48)
 portal_core.rotation_euler[0] = math.radians(90)
+portal_core.data.materials.clear()
+portal_core.data.materials.append(portal_void)
+
+world_chunks = []
+for index, (x, y, z) in enumerate([
+    (-5.0, 0.4, 0.4), (-3.5, 2.0, 0.3), (4.4, 0.7, 0.45),
+    (5.4, 2.1, 0.35), (-1.0, 4.8, 0.3), (2.5, 5.2, 0.4),
+]):
+    world_chunks.append(
+        cube("WorldChunk" + str(index), (x, y, z), (1.3, 0.55, 0.75), dirt, bevel=0.04)
+    )
 
 # Gate
 gate_left = cube("GateLeft", (-4.8, 3.2, 2.2), (0.45, 0.7, 4.2), black)
@@ -207,15 +236,15 @@ gate_right.hide_render = False
 gate_top.hide_render = False
 
 # Scene text cards
-scene1 = text_object("Scene1Title", "BOShQA DUNYO - 1-QISM", (0, -1.0, 8.2), 0.50, white_text)
-scene1_card = cube("Scene1Card", (0, -1.3, 8.15), (5.8, 0.08, 0.72), black)
+scene1 = text_object("Scene1Title", "BOSHQA DUNYO - 1-QISM", (0, -1.0, 5.8), 0.50, white_text)
+scene1_card = cube("Scene1Card", (0, -1.3, 5.75), (5.8, 0.08, 0.72), black)
 scene1_card.hide_render = False
 
-scene2 = text_object("Scene2Title", "KUTUBXONACHI?", (0, -1.0, 7.7), 0.56, gold)
+scene2 = text_object("Scene2Title", "KITOBXON?", (0, -1.0, 5.55), 0.56, gold)
 scene2.hide_render = True
-scene3 = text_object("Scene3Title", "XIYONAT", (0, -1.0, 7.7), 0.70, red)
+scene3 = text_object("Scene3Title", "XIYONAT", (0, -1.0, 5.55), 0.70, red)
 scene3.hide_render = True
-ending = text_object("Ending", "1-qism tugadi\nVa u endi kuch bilan o'rganadi...", (0, -1.0, 7.5), 0.48, white_text)
+ending = text_object("Ending", "1-qism tugadi\nVa u endi kuch bilan o'rganadi...", (0, -1.0, 5.35), 0.48, white_text)
 ending.hide_render = True
 
 # Keyframes helper
@@ -255,16 +284,27 @@ portal_inner.keyframe_insert("scale", frame=24)
 portal_inner.scale = (1.0, 1.0, 1.0)
 portal_inner.keyframe_insert("scale", frame=170)
 
-for obj in hero + [obj for group in crowd for obj in group] + champion + girl + guard:
-    obj.hide_render = True
-    obj.hide_viewport = True
-    obj.keyframe_insert("hide_render", frame=1)
-    obj.keyframe_insert("hide_viewport", frame=1)
-    obj.keyframe_insert("hide_render", frame=288)
-    obj.hide_viewport = False
-    obj.hide_render = False
-    obj.keyframe_insert("hide_render", frame=289)
-    obj.keyframe_insert("hide_viewport", frame=289)
+portal_core.scale = (0.01, 0.01, 0.01)
+portal_core.keyframe_insert("scale", frame=1)
+portal_core.scale = (1.0, 1.0, 1.0)
+portal_core.keyframe_insert("scale", frame=170)
+
+for index, block in enumerate(city_blocks + world_chunks):
+    block.keyframe_insert("location", frame=168)
+    block.keyframe_insert("scale", frame=168)
+    block.location = (0, 3.35, 4.1)
+    block.scale = (0.02, 0.02, 0.02)
+    block.keyframe_insert("location", frame=288)
+    block.keyframe_insert("scale", frame=288)
+
+falling_groups = [hero] + crowd + [champion, girl, guard]
+for index, group in enumerate(falling_groups):
+    for obj in group:
+        landing = obj.location.copy()
+        obj.location.z += 6.5 + (index % 3) * 0.55
+        obj.keyframe_insert("location", frame=1)
+        obj.location = landing
+        obj.keyframe_insert("location", frame=260 + index * 3)
 
 set_hide(hero_lvl, 1, True)
 set_hide(hero_lvl, 288, True)
